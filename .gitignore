@@ -34,3 +34,6 @@ pnpm-debug.log*
 
 # Local helper scripts
 dev.bat
+
+# Private CV working folder
+CV/

@@ -7,115 +7,151 @@
     color-scheme: dark;
   }
 
+  html {
+    background: #17151b;
+  }
+
   body {
-    background-color: #090d16;
-    color: #f1f5f9;
-    font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background-color: #17151b;
+    color: #e9e4d8;
+    font-family: 'Archivo', system-ui, sans-serif;
+    font-variation-settings: 'wdth' 100;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  ::selection {
+    background: rgb(240 164 58 / 0.3);
+    color: #fff4e2;
+  }
+
+  :focus-visible {
+    outline: 2px solid #f0a43a;
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
   }
 }
 
-/* Subtle, sleek custom scrollbar */
-::-webkit-scrollbar {
-  width: 8px;
+@layer utilities {
+  .wdth-62 { font-variation-settings: 'wdth' 62; }
+  .wdth-88 { font-variation-settings: 'wdth' 88; }
+  .wdth-100 { font-variation-settings: 'wdth' 100; }
+  .wdth-112 { font-variation-settings: 'wdth' 112; }
+  .wdth-125 { font-variation-settings: 'wdth' 125; }
 }
 
-::-webkit-scrollbar-track {
-  background: #090d16;
+/* Static film grain: warms the dark and stops gradient banding */
+.grain {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 60;
+  opacity: 0.035;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
-::-webkit-scrollbar-thumb {
-  background: #1e293b;
-  border-radius: 4px;
+/* Project thumbnails: tiles sit scrambled, decrypt when the tilt card is hovered or focused */
+.thumb-tile {
+  transform: var(--off);
+  transition: transform 0.55s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.thumb-tile::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgb(240 164 58 / 0.12);
+  transition: opacity 0.4s ease;
+}
+[data-hovered] .thumb-tile,
+.is-revealed .thumb-tile,
+.group\/tilt:focus-within .thumb-tile {
+  transform: none;
+}
+.is-revealed .thumb-tile::after,
+[data-hovered] .thumb-tile::after,
+.group\/tilt:focus-within .thumb-tile::after {
+  opacity: 0;
 }
 
-::-webkit-scrollbar-thumb:hover {
-  background: #334155;
+@media (prefers-reduced-motion: reduce) {
+  .thumb-tile { transform: none; transition: none; }
+  .thumb-tile::after { opacity: 0; }
 }
 
-@keyframes blink {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0; }
-}
+/* ---------- Custom cursor (fine pointers only; see Cursor.tsx) ---------- */
+.cursor-layer { display: none; }
 
-.animate-caret {
-  animation: blink 1.05s step-end infinite;
-}
-
-/* Modern Card Hover & Micro-interaction Utilities */
-.card-hover {
-  transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1), 
-              box-shadow 0.28s cubic-bezier(0.16, 1, 0.3, 1), 
-              border-color 0.28s ease, 
-              background-color 0.28s ease;
-}
-
-.card-hover:hover {
-  transform: translateY(-3px);
-}
-
-/* Card Hover visual effects synced across both mouse moves and page scrolling */
-.card-is-hovered.card-blur-1px {
-  background-color: rgb(15 23 42 / 0.95);
-  box-shadow: 0 25px 50px -12px rgb(2 6 23 / 0.8);
-}
-
-.card-is-hovered.hover\:border-sky-500\/40 {
-  border-color: rgb(14 165 233 / 0.4);
-}
-.card-is-hovered.hover\:border-emerald-500\/40 {
-  border-color: rgb(16 185 129 / 0.4);
-}
-.card-is-hovered.hover\:border-teal-500\/40 {
-  border-color: rgb(20 184 166 / 0.4);
-}
-.card-is-hovered.hover\:border-slate-700\/80 {
-  border-color: rgb(51 65 85 / 0.8);
-}
-
-.card-is-hovered .group-hover\:via-cyan-400\/70,
-.card-is-hovered .group-hover\:via-cyan-400\/60 {
-  --tw-gradient-stops: var(--tw-gradient-from), rgb(34 211 238 / 0.7) var(--tw-gradient-via-position), var(--tw-gradient-to);
-}
-.card-is-hovered .group-hover\:via-emerald-400\/70,
-.card-is-hovered .group-hover\:via-emerald-400\/60 {
-  --tw-gradient-stops: var(--tw-gradient-from), rgb(52 211 153 / 0.7) var(--tw-gradient-via-position), var(--tw-gradient-to);
-}
-.card-is-hovered .group-hover\:via-sky-400\/70,
-.card-is-hovered .group-hover\:via-sky-400\/60 {
-  --tw-gradient-stops: var(--tw-gradient-from), rgb(56 189 248 / 0.7) var(--tw-gradient-via-position), var(--tw-gradient-to);
-}
-.card-is-hovered .group-hover\:via-teal-400\/70,
-.card-is-hovered .group-hover\:via-teal-400\/60 {
-  --tw-gradient-stops: var(--tw-gradient-from), rgb(45 212 191 / 0.7) var(--tw-gradient-via-position), var(--tw-gradient-to);
-}
-
-.card-is-hovered .group-hover\:text-cyan-300 {
-  color: rgb(103 232 249);
-}
-.card-is-hovered .group-hover\:text-emerald-300 {
-  color: rgb(110 231 183);
-}
-.card-is-hovered .group-hover\:text-sky-300 {
-  color: rgb(125 211 252);
-}
-
-/* 1px Frosted Glass Blur for Cards */
-.card-blur-1px {
-  backdrop-filter: blur(1px);
-  -webkit-backdrop-filter: blur(1px);
-}
-
-/* Hide default cursor on fine-pointer devices (desktop) in favor of the custom kinetic cursor */
-@media (pointer: fine) {
-  body,
-  a,
-  button,
-  [role="button"],
-  input,
-  select,
-  textarea,
-  label {
+@media (hover: hover) and (pointer: fine) {
+  html.has-custom-cursor,
+  html.has-custom-cursor * {
     cursor: none !important;
   }
+  html.has-custom-cursor .cursor-layer { display: block; }
 }
 
+.cursor-ring,
+.cursor-dot {
+  position: fixed;
+  left: 0;
+  top: 0;
+  pointer-events: none;
+  z-index: 100;
+  opacity: 0;
+  will-change: transform;
+}
+html[data-cursor-visible] .cursor-ring,
+html[data-cursor-visible] .cursor-dot { opacity: 1; }
+
+.cursor-dot {
+  width: 11px;
+  height: 11px;
+  border-radius: 999px;
+  background: #f0a43a;
+  box-shadow: 0 0 0 2px rgb(23 21 27 / 0.6);
+  transition: opacity 0.12s ease, width 0.12s ease, height 0.12s ease;
+}
+.cursor-ring {
+  width: 36px;
+  height: 36px;
+  border-radius: 999px;
+  border: 1.5px solid rgb(233 228 216 / 0.5);
+  transition: width 0.2s cubic-bezier(0.16, 1, 0.3, 1), height 0.2s cubic-bezier(0.16, 1, 0.3, 1),
+    background-color 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
+}
+
+/* link: ring opens and fills, dot hides */
+html[data-cursor='link'] .cursor-ring {
+  width: 52px;
+  height: 52px;
+  border-color: #f0a43a;
+  background: rgb(240 164 58 / 0.14);
+}
+html[data-cursor='link'] .cursor-dot { opacity: 0 !important; }
+
+/* lens: wide dashed ring over the portrait */
+html[data-cursor='lens'] .cursor-ring {
+  width: 96px;
+  height: 96px;
+  border: 1.5px dashed #f0a43a;
+  background: transparent;
+}
+
+/* pressed: dot swells, ring tightens */
+html[data-cursor-pressed] .cursor-dot { width: 15px; height: 15px; }
+html[data-cursor-pressed] .cursor-ring { width: 28px; height: 28px; }
+
+::-webkit-scrollbar { width: 10px; }
+::-webkit-scrollbar-track { background: #17151b; }
+::-webkit-scrollbar-thumb { background: #3a3542; border-radius: 999px; border: 2px solid #17151b; }
+::-webkit-scrollbar-thumb:hover { background: #8c8794; }
+
+/* Lenis */
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+.lenis.lenis-stopped { overflow: hidden; }

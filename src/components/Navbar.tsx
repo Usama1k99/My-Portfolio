@@ -1,89 +1,154 @@
-import React, { useState } from 'react';
-import { Terminal, FileDown, Menu, X } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
 import { portfolioData } from '../data/portfolioData';
+import DecryptText from './DecryptText';
+
+const links = [
+  { id: 'experience', label: 'Work' },
+  { id: 'projects', label: 'Projects' },
+  { id: 'credentials', label: 'Credentials' },
+  { id: 'stack', label: 'Stack' },
+  { id: 'contact', label: 'Contact' },
+];
 
 export const Navbar: React.FC = () => {
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const { personal } = portfolioData;
+  const [active, setActive] = useState<string | null>(null);
+  const [hidden, setHidden] = useState(false);
+  const [nameHover, setNameHover] = useState(0);
+  const [open, setOpen] = useState(false);
 
-  const navLinks = [
-    { label: 'About', href: '#about' },
-    { label: 'Experience', href: '#experience' },
-    { label: 'Certifications', href: '#certifications' },
-    { label: 'Projects', href: '#projects' },
-    { label: 'Skills', href: '#skills' },
-    { label: 'Contact', href: '#contact' },
-  ];
+  // hide on scroll down, show on scroll up
+  useEffect(() => {
+    let last = window.scrollY;
+    const onScroll = () => {
+      const y = window.scrollY;
+      setHidden(y > last && y > 160);
+      last = y;
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  // active section
+  useEffect(() => {
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((e) => {
+          if (e.isIntersecting) setActive(e.target.id);
+        });
+      },
+      { rootMargin: '-45% 0px -50% 0px' },
+    );
+    ['top', ...links.map((l) => l.id)].forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) io.observe(el);
+    });
+    return () => io.disconnect();
+  }, []);
 
   return (
-    <header className="sticky top-0 z-50 w-full border-b border-slate-800/80 bg-slate-950/80 backdrop-blur-md">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-16">
-          <a href="#" className="flex items-center gap-2 text-slate-100 hover:text-cyan-400 transition-colors">
-            <Terminal className="text-cyan-400" size={20} />
-            <span className="font-semibold tracking-tight text-sm sm:text-base text-white">
-              Syed Usama
-            </span>
+    <motion.header
+      className="fixed inset-x-0 top-0 z-50"
+      animate={{ y: hidden && !open ? '-100%' : '0%' }}
+      transition={{ duration: 0.3, ease: 'easeOut' }}
+    >
+      <div className={`border-b border-rule/60 backdrop-blur-md ${open ? 'bg-graphite' : 'bg-graphite/85'}`}>
+        <div className="mx-auto flex h-16 max-w-page items-center justify-between px-5 sm:px-8">
+          <a
+            href="#top"
+            onMouseEnter={() => setNameHover((n) => n + 1)}
+            onMouseLeave={() => setNameHover((n) => n + 1)}
+            onFocus={() => setNameHover((n) => n + 1)}
+            className="text-[1.0625rem] font-extrabold tracking-[-0.01em] text-bone wdth-125"
+            aria-label={`${personal.name}, back to top`}
+          >
+            <DecryptText
+              text={nameHover % 2 === 1 ? personal.name : personal.initials}
+              active={nameHover > 0}
+              replayKey={nameHover}
+              duration={350}
+              seed={nameHover}
+            />
           </a>
 
-          <nav className="hidden md:flex items-center gap-6">
-            {navLinks.map((link) => (
-              <a
-                key={link.label}
-                href={link.href}
-                className="text-sm text-slate-300 hover:text-cyan-300 transition-colors"
-              >
-                {link.label}
-              </a>
-            ))}
-            <a
-              href={portfolioData.personal.resumePdfPath}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md border border-slate-700 bg-slate-900/90 text-xs font-mono font-medium text-slate-200 hover:border-cyan-500/50 hover:text-white transition-all shadow-sm"
-            >
-              <FileDown size={14} className="text-cyan-400" />
-              <span>Resume PDF</span>
-            </a>
+          <nav aria-label="Sections" className="hidden md:block">
+            <ul className="flex items-center gap-7">
+              {links.map((l) => (
+                <li key={l.id} className="relative">
+                  <a
+                    href={`#${l.id}`}
+                    aria-current={active === l.id ? 'true' : undefined}
+                    className={`block py-1 text-[0.9375rem] transition-colors ${active === l.id ? 'text-bone' : 'text-ash hover:text-bone'}`}
+                  >
+                    {l.label}
+                  </a>
+                  {active === l.id && (
+                    <motion.span
+                      layoutId="nav-underline"
+                      className="absolute -bottom-0.5 left-0 right-0 h-[2px] rounded-full bg-amber"
+                      transition={{ type: 'spring', stiffness: 400, damping: 35 }}
+                    />
+                  )}
+                </li>
+              ))}
+              <li>
+                <a
+                  href={personal.resumePdfPath}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="rounded-full border border-rule px-4 py-1.5 text-[0.9375rem] text-bone transition-colors hover:border-amber hover:text-amber"
+                >
+                  CV
+                </a>
+              </li>
+            </ul>
           </nav>
 
-          <div className="flex md:hidden">
-            <button
-              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="p-2 rounded text-slate-400 hover:text-white hover:bg-slate-800/60 focus:outline-none"
-              aria-label="Toggle navigation menu"
-            >
-              {mobileMenuOpen ? <X size={20} /> : <Menu size={20} />}
-            </button>
-          </div>
+          <button
+            type="button"
+            className="rounded-full border border-rule px-4 py-1.5 text-[0.9375rem] text-bone md:hidden"
+            aria-expanded={open}
+            aria-controls="mobile-nav"
+            onClick={() => setOpen((o) => !o)}
+          >
+            {open ? 'Close' : 'Menu'}
+          </button>
         </div>
 
-        {mobileMenuOpen && (
-          <div className="md:hidden border-t border-slate-800 py-3 space-y-2">
-            {navLinks.map((link) => (
-              <a
-                key={link.label}
-                href={link.href}
-                onClick={() => setMobileMenuOpen(false)}
-                className="block px-3 py-2 rounded text-sm text-slate-300 hover:text-white hover:bg-slate-800/40"
-              >
-                {link.label}
-              </a>
-            ))}
-            <div className="pt-2">
-              <a
-                href={portfolioData.personal.resumePdfPath}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 px-3 py-2 rounded border border-slate-700 bg-slate-900 text-sm font-medium text-slate-200 hover:text-white"
-              >
-                <FileDown size={16} className="text-emerald-400" />
-                <span>Download Resume</span>
-              </a>
-            </div>
-          </div>
-        )}
+        <AnimatePresence>
+          {open && (
+            <motion.nav
+              id="mobile-nav"
+              aria-label="Sections"
+              initial={{ height: 0 }}
+              animate={{ height: 'auto' }}
+              exit={{ height: 0 }}
+              className="overflow-hidden md:hidden"
+            >
+              <ul className="space-y-1 px-5 pb-5">
+                {links.map((l) => (
+                  <li key={l.id}>
+                    <a
+                      href={`#${l.id}`}
+                      onClick={() => setOpen(false)}
+                      className={`block py-2 text-lead wdth-112 ${active === l.id ? 'text-amber' : 'text-bone'}`}
+                    >
+                      {l.label}
+                    </a>
+                  </li>
+                ))}
+                <li>
+                  <a href={personal.resumePdfPath} target="_blank" rel="noopener noreferrer" className="block py-2 text-lead text-bone wdth-112">
+                    CV (PDF)
+                  </a>
+                </li>
+              </ul>
+            </motion.nav>
+          )}
+        </AnimatePresence>
       </div>
-    </header>
+    </motion.header>
   );
 };
 

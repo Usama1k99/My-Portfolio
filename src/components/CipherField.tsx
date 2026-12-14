@@ -172,6 +172,20 @@ export const CipherField: React.FC = () => {
       const rows = Math.ceil(h / CELL_H) + 2;
       const epoch = Math.floor(now / 260);
 
+      // keep the field clear behind readable text so it never fights the copy
+      const PAD = 10;
+      const textRects: DOMRect[] = [];
+      document.querySelectorAll('main p, main h1, main h2, main h3, main li, footer p').forEach((el) => {
+        const r = el.getBoundingClientRect();
+        if (r.bottom > -PAD && r.top < h + PAD && r.width > 0) textRects.push(r);
+      });
+      const underText = (x: number, y: number) => {
+        for (const r of textRects) {
+          if (x > r.left - PAD && x < r.right + PAD && y > r.top - PAD && y < r.bottom + PAD) return true;
+        }
+        return false;
+      };
+
       // content column (max-w 1200) is kept quieter than the gutters
       const colL = Math.max(0, (w - 1200) / 2);
       const colR = w - colL;
@@ -184,6 +198,7 @@ export const CipherField: React.FC = () => {
 
         for (let c = 0; c < cols; c++) {
           const x = c * CELL_W + CELL_W / 2;
+          if (underText(x, y)) continue;
 
           // reveal amount from lens + ripples
           let reveal = 0;
